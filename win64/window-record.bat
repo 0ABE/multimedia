@@ -22,6 +22,10 @@ if "%~1"=="/?" goto :usage
 if "%~1"=="-h" goto :usage
 if "%~1"=="--help" goto :usage
 
+REM Set the audio device name here
+REM You may need to run ffmpeg -list_devices true -f dshow -i dummy
+set "audio=What U Hear (Sound Blaster Recon3Di)"
+
 echo.
 echo ========================================
 echo   Active Window Screen Recorder
@@ -94,14 +98,14 @@ echo Detected window:
 echo   Position: (%left%, %top%)
 echo   Size: %width%x%height%
 echo.
-echo Starting recording in 2 seconds...
+echo Starting recording in 2 seconds with audio...
 echo Press Q to stop recording
 timeout /t 2 /nobreak > nul
 
 set TIMESTAMP=%DATE:~10,4%%DATE:~4,2%%DATE:~7,2%_%TIME:~0,2%%TIME:~3,2%%TIME:~6,2%
 set TIMESTAMP=%TIMESTAMP: =0%
 
-ffmpeg -f gdigrab -framerate 30 -offset_x %left% -offset_y %top% -video_size %width%x%height% -i desktop -c:v libx264 -preset ultrafast -pix_fmt yuv420p "recording_%TIMESTAMP%.mp4"
+ffmpeg -f gdigrab -framerate 30 -offset_x %left% -offset_y %top% -video_size %width%x%height% -i desktop -f dshow -i audio="%audio%" -c:v libx264 -preset ultrafast -pix_fmt yuv420p -c:a aac -b:a 128k "recording_%TIMESTAMP%.mp4"
 
 echo.
 echo Recording saved as recording_%TIMESTAMP%.mp4

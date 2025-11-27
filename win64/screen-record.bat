@@ -26,18 +26,22 @@ set "y=0"
 set "width=1920"
 set "height=1080"
 
+REM Set the audio device name here
+REM You may need to run ffmpeg -list_devices true -f dshow -i dummy
+set "audio=What U Hear (Sound Blaster Recon3Di)"
+
 if not "%~1"=="" set "x=%~1"
 if not "%~2"=="" set "y=%~2"
 if not "%~3"=="" set "width=%~3"
 if not "%~4"=="" set "height=%~4"
 
-echo Recording screen at position (%x%,%y%) with size %width%x%height%
+echo Recording screen at position (%x%,%y%) with size %width%x%height% with audio
 echo Press Q to stop recording
 
 set TIMESTAMP=%DATE:~10,4%%DATE:~4,2%%DATE:~7,2%_%TIME:~0,2%%TIME:~3,2%%TIME:~6,2%
 set TIMESTAMP=%TIMESTAMP: =0%
 
-ffmpeg -f gdigrab -framerate 30 -offset_x %x% -offset_y %y% -video_size %width%x%height% -i desktop -c:v libx264 -preset ultrafast -pix_fmt yuv420p "recording_%TIMESTAMP%.mp4"
+ffmpeg -f gdigrab -framerate 30 -offset_x %x% -offset_y %y% -video_size %width%x%height% -i desktop -f dshow -i audio="%audio%" -c:v libx264 -preset ultrafast -pix_fmt yuv420p -c:a aac -b:a 128k "recording_%TIMESTAMP%.mp4"
 
 echo Recording saved as recording_%TIMESTAMP%.mp4
 pause
