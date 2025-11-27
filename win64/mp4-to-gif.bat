@@ -29,16 +29,21 @@ if not exist "%~1" (
 set "input=%~1"
 set "output=%~n1.gif"
 set "width=800"
+set "fps=12"
 
 if not "%~2"=="" (
     set "width=%~2"
 )
 
+if not "%~3"=="" (
+    set "fps=%~3"
+)
+
 REM Generate a palette with more colors for better quality
-ffmpeg -i "%input%" -vf "fps=12,scale=%width%:-1:flags=lanczos,palettegen=max_colors=256:stats_mode=full" palette.png
+ffmpeg -i "%input%" -vf "fps=%fps%,scale=%width%:-1:flags=lanczos,palettegen=max_colors=256:stats_mode=full" palette.png
 
 REM Convert using the palette with compression
-ffmpeg -i "%input%" -i palette.png -lavfi "fps=12,scale=%width%:-1:flags=lanczos [x]; [x][1:v] paletteuse=dither=floyd_steinberg:diff_mode=rectangle" -compression_level 9 "%output%"
+ffmpeg -i "%input%" -i palette.png -lavfi "fps=%fps%,scale=%width%:-1:flags=lanczos [x]; [x][1:v] paletteuse=dither=floyd_steinberg:diff_mode=rectangle" -compression_level 9 "%output%"
 
 del palette.png
 
@@ -47,13 +52,15 @@ pause
 goto :eof
 
 :usage
-echo Usage: mp4-to-gif.bat input.mp4 [width]
+echo Usage: mp4-to-gif.bat input.mp4 [width] [fps]
 echo.
 echo Parameters:
 echo   input.mp4    Source MP4 file to convert
 echo   width        Output width in pixels (default: 800)
+echo   fps          Frames per second (default: 12)
 echo.
 echo Examples:
 echo   mp4-to-gif.bat recording.mp4
 echo   mp4-to-gif.bat recording.mp4 640
+echo   mp4-to-gif.bat recording.mp4 640 15
 exit /b 1
